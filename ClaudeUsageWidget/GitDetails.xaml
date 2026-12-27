@@ -1,0 +1,195 @@
+<UserControl x:Class="ClaudeUsageWidgetProvider.GitDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="510" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+             FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="12" Foreground="#F2F3FB">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="WidgetScroll.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="Muted" Color="#A8AEC3"/>
+            <Style x:Key="Repository" TargetType="ToggleButton">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Foreground" Value="#DDE1F1"/>
+                <Setter Property="Margin" Value="0,0,0,4"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Row" CornerRadius="7" Background="#242735" Padding="10,0" Height="36" BorderThickness="1" BorderBrush="Transparent">
+                                <DockPanel VerticalAlignment="Center">
+                                    <Path x:Name="Caret" Data="M0,0 L4,4 0,8" Margin="2,0,12,0" VerticalAlignment="Center"
+                                          Stroke="#A7ADC3" StrokeThickness="1.6" RenderTransformOrigin="0.5,0.5"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#303446"/></Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="#352F52"/>
+                                    <Setter TargetName="Caret" Property="Stroke" Value="#C5B7FF"/>
+                                    <Setter TargetName="Caret" Property="RenderTransform"><Setter.Value><RotateTransform Angle="90"/></Setter.Value></Setter>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#9784FA"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="LinkButton" TargetType="Button">
+                <Setter Property="Foreground" Value="#CABBFF"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Face" Background="#302B49" CornerRadius="5" Padding="9,5">
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#463C6E"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="RadioButton">
+                <Setter Property="Foreground" Value="#B5BACF"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border Background="Transparent" x:Name="Face" Padding="7,5" CornerRadius="5">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#303446"/></Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Face" Property="Background" Value="#413663"/>
+                                    <Setter Property="Foreground" Value="#F1EBFF"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Chip" TargetType="Border">
+                <Setter Property="CornerRadius" Value="5"/>
+                <Setter Property="Padding" Value="7,3"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Background" Value="#243951"/>
+                <Setter Property="TextElement.Foreground" Value="#96CFFF"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Code}" Value="U"><Setter Property="Background" Value="#1B3B36"/><Setter Property="TextElement.Foreground" Value="#78DFC3"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Code}" Value="A"><Setter Property="Background" Value="#1B3B36"/><Setter Property="TextElement.Foreground" Value="#78DFC3"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Code}" Value="D"><Setter Property="Background" Value="#462831"/><Setter Property="TextElement.Foreground" Value="#FF9DA7"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Code}" Value="!"><Setter Property="Background" Value="#4D3224"/><Setter Property="TextElement.Foreground" Value="#FFC78F"/></DataTrigger>
+                    <DataTrigger Binding="{Binding Code}" Value="R"><Setter Property="Background" Value="#372F51"/><Setter Property="TextElement.Foreground" Value="#CEBBFF"/></DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Border CornerRadius="13" BorderBrush="#474B60" BorderThickness="1" Background="#191C26" Padding="14,12,14,11">
+        <StackPanel>
+            <DockPanel Margin="3,0,0,11">
+                <Button x:Name="CloseDetails" DockPanel.Dock="Right" Cursor="Hand" AutomationProperties.Name="关闭 Git 明细" ToolTip="关闭 (Esc)">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Dismiss" Width="26" Height="26" Background="Transparent" CornerRadius="6">
+                                <Path Data="M0,0 L10,10 M0,10 L10,0" Stroke="#CED2E3" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dismiss" Property="Background" Value="#373B4C"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button x:Name="CheckRemote" DockPanel.Dock="Right" Content="核对远端" Margin="10,0,8,0"
+                        ToolTip="用已登录的 GitHub CLI 只读核对各仓库的当前上游，不拉取或修改文件" Style="{StaticResource LinkButton}"/>
+                <TextBlock x:Name="SyncHint" DockPanel.Dock="Right" Foreground="{StaticResource Muted}" FontSize="11"
+                           Text="仅本地记录" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Stroke="#BAA8FF" StrokeThickness="1.7" VerticalAlignment="Center" Data="M3,5 L3,13 M3,10 C3,7 13,11 13,5 M1,3 A2,2 0 1 0 5,3 A2,2 0 1 0 1,3 M11,3 A2,2 0 1 0 15,3 A2,2 0 1 0 11,3 M1,15 A2,2 0 1 0 5,15 A2,2 0 1 0 1,15"/>
+                    <TextBlock Text="Git 待提交" FontSize="15" FontWeight="SemiBold" Margin="10,0" VerticalAlignment="Center"/>
+                    <Border Background="#7855DA" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="Total" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+            <ScrollViewer MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel x:Name="Repositories"/>
+            </ScrollViewer>
+            <StackPanel x:Name="RepoInfo" Margin="4,7,4,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="OpenFolder" Content="文件夹" Style="{StaticResource LinkButton}" Margin="4,0,6,0"/>
+                        <Button x:Name="OpenCode" Content="VS Code" Style="{StaticResource LinkButton}"/>
+                    </StackPanel>
+                    <TextBlock x:Name="CommitText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}"/>
+                </DockPanel>
+                <TextBlock x:Name="OpenError" Visibility="Collapsed" Foreground="#FFADAD" Margin="0,4,0,0"/>
+            </StackPanel>
+            <DockPanel Margin="4,8,4,10" x:Name="SummaryArea">
+                <StackPanel x:Name="LineCounts" DockPanel.Dock="Right" Orientation="Horizontal" ToolTip="相对 HEAD 的已跟踪文本行数，不包含未跟踪文件或二进制内容">
+                    <TextBlock x:Name="Added" Foreground="#78DFC3" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Removed" Foreground="#FF9DA7" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                </StackPanel>
+                <TextBlock x:Name="Counts" Foreground="#CBD0E2" TextWrapping="Wrap"/>
+            </DockPanel>
+            <TextBlock x:Name="Notice" Foreground="{StaticResource Muted}" Margin="4,4,4,8" TextWrapping="Wrap"/>
+            <StackPanel x:Name="ListArea">
+                <DockPanel Margin="0,1,0,10">
+                    <StackPanel x:Name="Filters" DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                        <RadioButton x:Name="AllFiles" Content="全部" IsChecked="True"/>
+                        <RadioButton Content="未暂存"/>
+                        <RadioButton Content="已暂存"/>
+                        <RadioButton Content="未跟踪"/>
+                        <RadioButton Content="冲突"/>
+                    </StackPanel>
+                    <Grid>
+                        <Border CornerRadius="6" Background="#11141D" BorderBrush="#42465A" BorderThickness="1"/>
+                        <TextBox x:Name="Search" Height="28" Padding="7,0" VerticalContentAlignment="Center" Foreground="White" CaretBrush="White"
+                                 AutomationProperties.Name="搜索文件名或目录" BorderThickness="0" Background="Transparent"/>
+                        <TextBlock IsHitTestVisible="False" VerticalAlignment="Center" Margin="9,0,0,0" Foreground="{StaticResource Muted}" Text="搜索文件名或目录">
+                            <TextBlock.Style><Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style></TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DockPanel>
+                <Border BorderBrush="#353947" BorderThickness="0,1,0,1" Padding="6,7,17,7">
+                    <Grid TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="11">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="文件名"/>
+                        <TextBlock Grid.Column="1" Text="所在目录"/>
+                        <TextBlock Grid.Column="2" Text="状态" HorizontalAlignment="Right" Margin="0,0,16,0"/>
+                    </Grid>
+                </Border>
+                <ScrollViewer x:Name="FileScroll" MaxHeight="300" Margin="0,5,0,0" VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+                    <ItemsControl x:Name="Files">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border ToolTip="{Binding Detail}" ToolTipService.InitialShowDelay="250" Padding="6,0,8,0" CornerRadius="5" Height="30">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#2A2E3E"/></Trigger></Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="76"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding FileName}" Foreground="#F0F1FA" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding DirectoryName}" Grid.Column="1" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FontSize="11" VerticalAlignment="Center"/>
+                                        <Border Grid.Column="2" Style="{StaticResource Chip}"><TextBlock FontSize="11" Text="{Binding Caption}"/></Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="LimitText" Foreground="{StaticResource Muted}" FontSize="11" Margin="5,7,5,0"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

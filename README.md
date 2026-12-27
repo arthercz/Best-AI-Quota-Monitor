@@ -1,4 +1,8 @@
-# 最好用AI额度观察
+# 最好用AI额度观察 · Best AI Quota Monitor
+
+**简体中文** · [English](README.en.md) · [下载 Windows 版 / Download for Windows](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest)
+
+A Windows taskbar widget for AI usage, reset timers and local Git changes. The interface is in Chinese. [English setup and privacy guide →](README.en.md)
 
 在 Windows 任务栏看 **AI 额度用了多少、还有多久重置**。支持 Claude、Codex、Kimi Code、Grok Build 和 Antigravity。写代码时，还可以顺手看多个 Git 仓库有多少文件没提交。
 
@@ -14,7 +18,22 @@
 
 > **启动前请注意：** 组件会读取本机已登录客户端的凭据或调用官方 CLI。Claude 通过真实的消息请求获取额度信息，可能消耗用量。请先阅读[隐私与网络请求](#隐私与网络请求)。
 
-### 从源码构建
+### 下载后直接运行
+
+| 电脑类型 | 下载 | 校验文件 |
+| --- | --- | --- |
+| Intel / AMD 64 位 Windows（大多数电脑） | [下载 x64](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-x64.exe) | [SHA-256](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-x64.exe.sha256) |
+| Windows on Arm | [下载 ARM64](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-arm64.exe) | [SHA-256](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-arm64.exe.sha256) |
+
+正式版是包含 .NET 8 桌面运行时的单文件 EXE，不需要另装开发工具或 .NET。程序界面为中文。把 EXE 放到固定目录后运行，不要从临时目录设置开机自启。程序未做代码签名，请从本项目的 [Releases](https://github.com/arthercz/Best-AI-Quota-Monitor/releases) 下载，并核对同名 `.sha256` 文件。以 x64 为例：
+
+```powershell
+Get-FileHash .\ClaudeUsageWidget-win-x64.exe -Algorithm SHA256
+```
+
+如果校验值不同，请勿运行。校验可发现下载损坏，不能代替发布者签名。
+
+### 从源码构建（可选）
 
 在 Windows 安装 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)、[Python 3.11+](https://www.python.org/downloads/windows/) 和 [Git for Windows](https://gitforwindows.org/)。Git 也用于本地集成测试。
 
@@ -30,21 +49,6 @@ python -B scripts/local.py build wpf
 ```
 
 脚本运行测试、检查格式，并在 `dist` 生成 x64 和 ARM64 两个单文件程序及其 `.sha256` 校验文件。构建不会替换正在运行的组件，也不需要 GitHub Actions。
-
-| 电脑类型 | 运行文件 |
-| --- | --- |
-| Intel / AMD 64 位 Windows | `dist\ClaudeUsageWidget-win-x64.exe` |
-| Windows on Arm | `dist\ClaudeUsageWidget-win-arm64.exe` |
-
-### 使用预编译版本
-
-如果 [Releases](https://github.com/arthercz/Best-AI-Quota-Monitor/releases) 暂无安装包，请按上面的步骤构建。使用预编译程序只需安装对应架构的 **.NET 8 桌面运行时**。下载 EXE 和同名 `.sha256` 文件后，在下载目录核对哈希值，例如：
-
-```powershell
-Get-FileHash .\ClaudeUsageWidget-win-x64.exe -Algorithm SHA256
-```
-
-与 `.sha256` 中的值一致后，再把程序放到固定目录运行。不要直接从临时解压目录设置开机自启。
 
 ### 第一次使用
 
@@ -101,7 +105,7 @@ Antigravity 的 `G5h / G周` 对应 Gemini，`C5h / C周` 对应 Claude/GPT 共�
 
 **没有安装 GitHub CLI，还能看额度吗？** 可以。GitHub 远端核对和内置更新检查需要 `gh`，日常额度显示不依赖它。更新器只接受指定仓库、版本和架构的安装包，并核对 SHA-256。没有可用发布时，请从源码构建。
 
-**想参与开发？** 参阅[构建、测试与回滚](docs/DEVELOPMENT.md)。如果本机已有组件在运行，请注意 `make run` 可能强制关闭现有进程；只想编译请使用上面的构建命令。
+**想参与开发？** 参阅[构建与测试](docs/DEVELOPMENT.md)。如果本机已有组件在运行，请注意 `make run` 可能强制关闭现有进程；只想编译请使用上面的构建命令。
 
 <details>
 <summary>English quick reference · Account discovery and refresh behavior</summary>

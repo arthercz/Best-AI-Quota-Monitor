@@ -28,7 +28,9 @@ def build():
         assets = []
         for rid, machine in [('win-x64', 0x8664), ('win-arm64', 0xAA64)]:
             dotnet('publish', 'ClaudeUsageWidget', '-r', rid, '-c', 'Release',
-                   '--no-self-contained', '-p:PublishSingleFile=true', '-o', str(stage / rid))
+                   '--self-contained', 'true', '-p:PublishSingleFile=true',
+                   '-p:DebugType=None', '-p:DebugSymbols=false', '-p:ContinuousIntegrationBuild=true',
+                   '-p:EnableCompressionInSingleFile=true', '-o', str(stage / rid))
             exe = stage / f'ClaudeUsageWidget-{rid}.exe'
             (stage / rid / 'ClaudeUsageWidget.exe').replace(exe)
             with exe.open('rb') as f:

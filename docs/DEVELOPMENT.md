@@ -11,7 +11,7 @@ python -B scripts/local.py test wpf
 python -B scripts/local.py build wpf
 ```
 
-`test` 运行解决方案测试和格式检查。`build` 也会先执行这些检查，再生成 x64 和 ARM64 的单文件 EXE，验证 PE 架构，写入 `dist/` 和对应的 SHA-256 文件。脚本不安装程序，不创建 Release，不上传任何文件。只跑解决方案测试也可直接执行：
+`test` 运行解决方案测试和格式检查。`build` 也会先执行这些检查，再生成 x64 和 ARM64 的自包含单文件 EXE，内置 .NET 桌面运行时，关闭调试符号并启用压缩，验证 PE 架构，写入 `dist/` 和对应的 SHA-256 文件。脚本不安装程序，不创建 Release，不上传任何文件。只跑解决方案测试也可直接执行：
 
 ```powershell
 dotnet test ClaudeUsageWidget.sln -c Release -p:Platform=x64

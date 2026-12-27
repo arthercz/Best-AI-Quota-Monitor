@@ -13,10 +13,10 @@ internal sealed record GitChange(string Path, string XY)
         {
             var path = DisplayPath;
             int slash = path.LastIndexOf('/');
-            return slash < 0 ? "根目录" : path[..slash];
+            return slash < 0 ? Ui.Pick("根目录", "Root") : path[..slash];
         }
     }
-    public string Detail => $"{DisplayPath}\nGit 状态：{XY}";
+    public string Detail => $"{DisplayPath}\n{Ui.Pick("Git 状态：", "Git status: ")}{XY}";
     public bool Matches(string query, string filter) =>
         DisplayPath.Contains(query, StringComparison.OrdinalIgnoreCase) && filter switch
         {
@@ -28,14 +28,14 @@ internal sealed record GitChange(string Path, string XY)
         };
     public string Caption => Code switch
     {
-        "M" => "M 修改",
-        "U" => "U 未跟踪",
-        "A" => "A 新增",
-        "D" => "D 删除",
-        "R" => "R 重命名",
-        "C" => "C 复制",
-        "T" => "T 类型",
-        "!" => "! 冲突",
+        "M" => Ui.Pick("M 修改", "M Edited"),
+        "U" => Ui.Pick("U 未跟踪", "U New"),
+        "A" => Ui.Pick("A 新增", "A Added"),
+        "D" => Ui.Pick("D 删除", "D Deleted"),
+        "R" => Ui.Pick("R 重命名", "R Moved"),
+        "C" => Ui.Pick("C 复制", "C Copied"),
+        "T" => Ui.Pick("T 类型", "T Type"),
+        "!" => Ui.Pick("! 冲突", "! Conflict"),
         _ => Code
     };
 
@@ -65,8 +65,9 @@ internal sealed class GitWorkspace(IReadOnlyList<GitRepositoryResult> repositori
     internal int Behind { get; } = repositories.Sum(r => r.Status?.Behind ?? 0);
     internal bool Incomplete { get; } = repositories.Any(r => r.Status == null);
     internal string Badge => Incomplete ? (Pending == 0 ? "!" : $"{Pending}+") : Pending.ToString();
-    internal string Summary => Incomplete ? (Pending == 0 ? "状态不可用" : $"至少 {Pending} 个待提交") :
-        Pending == 0 ? "工作区干净" : $"{Pending} 个待提交";
+    internal string Summary => Ui.English
+        ? Incomplete ? (Pending == 0 ? "Unavailable" : $"{Pending}+ pending") : Pending == 0 ? "Clean tree" : $"{Pending} pending"
+        : Incomplete ? (Pending == 0 ? "状态不可用" : $"至少 {Pending} 个待提交") : Pending == 0 ? "工作区干净" : $"{Pending} 个待提交";
     internal string Description => GitStatus.Describe(Staged, Modified, Untracked, Conflicts);
 
     // Keep scroll position and collapsed groups when a refresh returns the same file list.
@@ -120,6 +121,7 @@ internal sealed record GitStatus(string Branch, int Pending, int Staged, int Mod
     internal bool Unborn { get; init; }
     public string Description => Describe(Staged, Modified, Untracked, Conflicts);
     internal static string Describe(int staged, int modified, int untracked, int conflicts) =>
+        Ui.English ? $"Staged {staged}  ·  Unstaged {modified}\nUntracked {untracked}  ·  Conflicts {conflicts}" :
         $"已暂存 {staged}  ·  未暂存 {modified}\n未跟踪 {untracked}  ·  冲突 {conflicts}";
 
     // Porcelain v1 -z: paths are opaque. Renames and copies consume a second NUL field.

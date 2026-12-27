@@ -4,7 +4,7 @@ internal sealed record QuotaCardSlot(string Title, RateLimitEntry? Limit)
 {
     internal bool IsWeekly => Limit != null
         ? UsageFormat.IsWeekly(Limit.Label)
-        : Title == "每周";
+        : Title is "每周" or "Weekly";
 }
 
 internal sealed record QuotaCardLayout(
@@ -61,10 +61,10 @@ internal sealed record QuotaCardLayout(
             new QuotaCardSlot(
                 service == ServiceType.Antigravity && fiveHour is not null
                     ? UsageFormat.WindowLabelZh(fiveHour.Label)
-                    : "5小时",
+                    : Ui.Pick("5小时", "5h"),
                 fiveHour),
             new QuotaCardSlot(
-                weekly is null ? "每周" : UsageFormat.WindowLabelZh(weekly.Label),
+                weekly is null ? Ui.Pick("每周", "Weekly") : UsageFormat.WindowLabelZh(weekly.Label),
                 weekly),
             alwaysExpectsFiveHour || !hasUsage ||
                 fiveHour is not null,

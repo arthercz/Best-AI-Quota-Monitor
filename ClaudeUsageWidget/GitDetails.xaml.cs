@@ -39,7 +39,7 @@ public partial class GitDetails : UserControl
         _syncLabels.Clear();
         CheckRemote.IsEnabled = !privateMode && workspace is { Repositories.Count: > 0 };
         CheckRemote.Visibility = privateMode ? Visibility.Collapsed : Visibility.Visible;
-        SyncHint.Text = "仅本地记录";
+        SyncHint.Text = Ui.Pick("仅本地记录", "Local refs only");
         var previous = _workspace;
         var previousOffset = FileScroll.VerticalOffset;
         var sameSelection = previous != null && workspace != null && _private == privateMode &&
@@ -57,7 +57,7 @@ public partial class GitDetails : UserControl
         for (int i = 0; i < workspace.Repositories.Count; i++)
         {
             var repo = workspace.Repositories[i];
-            var name = privateMode ? $"仓库 {i + 1}" : repo.DisplayName;
+            var name = privateMode ? $"{Ui.Pick("仓库", "Repo")} {i + 1}" : repo.DisplayName;
             var row = new Grid();
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
@@ -83,8 +83,8 @@ public partial class GitDetails : UserControl
             row.Children.Add(branch);
             var sync = new TextBlock
             {
-                Text = repo.Status?.SyncText,
-                ToolTip = "相对本地上游跟踪分支：↑ 领先，↓ 落后。未联网拉取。",
+                Text = Ui.Status(repo.Status?.SyncText),
+                ToolTip = Ui.Pick("相对本地上游跟踪分支：↑ 领先，↓ 落后。未联网拉取。", "Local refs only: ↑ ahead, ↓ behind. No fetch."),
                 FontSize = 11,
                 Foreground = repo.Status?.Ahead > 0 ? Brushes.Orange : Brushes.LightSteelBlue,
                 VerticalAlignment = VerticalAlignment.Center
@@ -104,7 +104,7 @@ public partial class GitDetails : UserControl
             var button = new ToggleButton
             {
                 Content = row,
-                ToolTip = privateMode ? null : $"{repo.Folder}\n{repo.Status?.Branch ?? repo.Error}",
+                ToolTip = privateMode ? null : $"{repo.Folder}\n{repo.Status?.Branch ?? Ui.Status(repo.Error)}",
                 Style = (Style)FindResource("Repository")
             };
             AutomationProperties.SetName(button, name);
@@ -129,7 +129,7 @@ public partial class GitDetails : UserControl
         using var request = new CancellationTokenSource();
         _remoteRequest = request;
         CheckRemote.IsEnabled = false;
-        SyncHint.Text = "核对中…";
+        SyncHint.Text = Ui.Pick("核对中…", "Checking…");
         foreach (var label in _syncLabels)
         {
             label.Text = "…";
@@ -150,19 +150,19 @@ public partial class GitDetails : UserControl
                 var label = _syncLabels[i];
                 var matches = results[i] == "已同步";
                 var dirty = repos[i].Status?.Pending > 0;
-                label.Text = matches && dirty ? "提交一致" : results[i];
+                label.Text = matches && dirty ? Ui.Pick("提交一致", "Same commit") : Ui.Status(results[i]);
                 label.Foreground = matches ? Brushes.MediumAquamarine : Brushes.Orange;
                 label.ToolTip = matches && dirty
-                    ? $"{time} 已提交版本与 GitHub 一致，仍有本地文件未提交。"
-                    : $"{time} GitHub 核对结果 · ↑ 本地领先，↓ 本地落后。失败时请检查网络和 gh 登录状态。";
+                    ? time + Ui.Pick(" 已提交版本与 GitHub 一致，仍有本地文件未提交。", " Same commit as GitHub, with uncommitted local changes.")
+                    : time + Ui.Pick(" GitHub 核对结果 · ↑ 本地领先，↓ 本地落后。失败时请检查网络和 gh 登录状态。", " GitHub · ↑ ahead, ↓ behind. If unavailable, check your network and gh login.");
             }
             SyncHint.Text = $"GitHub · {time}";
         }
         catch (Exception)
         {
             if (request.IsCancellationRequested) return;
-            SyncHint.Text = "核对失败";
-            foreach (var label in _syncLabels) label.Text = "远端未核对";
+            SyncHint.Text = Ui.Status("核对失败");
+            foreach (var label in _syncLabels) label.Text = Ui.Status("远端未核对");
         }
         finally
         {
@@ -191,12 +191,14 @@ public partial class GitDetails : UserControl
         Counts.Text = status?.Description.Replace("\n", "  ·  ");
         SummaryArea.Visibility = status != null ? Visibility.Visible : Visibility.Collapsed;
         RepoInfo.Visibility = !_private && status != null ? Visibility.Visible : Visibility.Collapsed;
-        Notice.Text = _workspace == null ? "正在读取本地更改…" : selected == null ? "选择仓库查看明细" :
-            selected.Error ?? (_private ? "隐身模式 · 已隐藏仓库名、分支和文件" : status?.Pending == 0 ? "本地没有待提交文件。远端提交差异请看上方分支状态。" : "");
+        Notice.Text = _workspace == null ? Ui.Pick("正在读取本地更改…", "Reading local changes…") :
+            selected == null ? Ui.Pick("选择仓库查看明细", "Choose a repository for details") :
+            Ui.Status(selected.Error) ?? (_private ? Ui.Pick("隐身模式 · 已隐藏仓库名、分支和文件", "Incognito · Repository names, branches and files are hidden") :
+                status?.Pending == 0 ? Ui.Pick("本地没有待提交文件。远端提交差异请看上方分支状态。", "No pending files. See branch status above for commit differences.") : "");
         Notice.Visibility = Notice.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ListArea.Visibility = _changes.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         OpenError.Visibility = Visibility.Collapsed;
-        CommitText.Text = _private ? "" : status?.Unborn == true ? "尚无提交" : "正在读取最近提交…";
+        CommitText.Text = _private ? "" : status?.Unborn == true ? Ui.Status("尚无提交") : Ui.Pick("正在读取最近提交…", "Reading latest commit…");
         CommitText.ToolTip = null;
         Added.Text = Removed.Text = "";
         ApplyFilter();
@@ -205,13 +207,14 @@ public partial class GitDetails : UserControl
 
     private void ApplyFilter(bool resetScroll = true)
     {
-        var filter = Filters.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true)?.Content as string ?? "全部";
+        var filter = Filters.Children.OfType<RadioButton>().FirstOrDefault(b => b.IsChecked == true)?.Tag as string ?? "全部";
         var query = Search.Text.Trim();
         var filtered = _changes.Where(c => c.Matches(query, filter)).Take(101).ToList();
         Files.ItemsSource = filtered.Take(100).ToArray();
         if (resetScroll) FileScroll.ScrollToTop();
-        LimitText.Text = _changes.Count < Selected?.Status?.Pending ? "仅载入前 100 个文件" :
-            filtered.Count > 100 ? "仅预览前 100 个匹配文件，可继续搜索或筛选" : filtered.Count == 0 ? "没有匹配的文件" : "";
+        LimitText.Text = _changes.Count < Selected?.Status?.Pending ? Ui.Pick("仅载入前 100 个文件", "First 100 files loaded") :
+            filtered.Count > 100 ? Ui.Pick("仅预览前 100 个匹配文件，可继续搜索或筛选", "First 100 matches. Search or filter to narrow the list.") :
+            filtered.Count == 0 ? Ui.Pick("没有匹配的文件", "No matching files") : "";
         LimitText.Visibility = LimitText.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -254,7 +257,7 @@ public partial class GitDetails : UserControl
         catch (Exception)
         {
             if (token.IsCancellationRequested) return;
-            CommitText.Text = "提交或行数暂不可用";
+            CommitText.Text = Ui.Pick("提交或行数暂不可用", "Commit or line counts unavailable");
             CommitText.ToolTip = null;
             Added.Text = Removed.Text = "";
         }
@@ -269,10 +272,11 @@ public partial class GitDetails : UserControl
     {
         if (_private) return;
         CommitText.Text = $"{revision.Committed.ToLocalTime():MM-dd HH:mm}  ·  {revision.Subject}";
-        CommitText.ToolTip = $"最近提交：{revision.Committed.ToLocalTime():yyyy-MM-dd HH:mm}\n{revision.Subject}";
+        CommitText.ToolTip = $"{Ui.Pick("最近提交：", "Last commit: ")}{revision.Committed.ToLocalTime():yyyy-MM-dd HH:mm}\n{revision.Subject}";
         Added.Text = $"+{revision.Added}";
         Removed.Text = $"−{revision.Removed}";
-        LineCounts.ToolTip = $"已跟踪文本相对 HEAD 的净变化，不含未跟踪文件。二进制文件 {revision.Binary} 个。";
+        LineCounts.ToolTip = Ui.English ? $"Tracked text vs HEAD. Untracked files excluded. Binary files: {revision.Binary}." :
+            $"已跟踪文本相对 HEAD 的净变化，不含未跟踪文件。二进制文件 {revision.Binary} 个。";
     }
 
     private void Launch(bool editor)
@@ -291,7 +295,7 @@ public partial class GitDetails : UserControl
         }
         catch (Exception)
         {
-            OpenError.Text = editor ? "无法启动 VS Code，请检查编辑器安装和项目路径。" : "无法打开仓库目录。";
+            OpenError.Text = editor ? Ui.Pick("无法启动 VS Code，请检查编辑器安装和项目路径。", "Cannot open VS Code. Check the editor and path.") : Ui.Pick("无法打开仓库目录。", "Cannot open this folder.");
             OpenError.Visibility = Visibility.Visible;
         }
     }

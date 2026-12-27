@@ -31,6 +31,8 @@ dotnet test ClaudeUsageWidget.sln -c Release -p:Platform=x64
 
 ## 回归与界面检查
 
+[Ui.cs](../ClaudeUsageWidget/Ui.cs) 只处理显示语言。不要改变全局区域设置、Git 命令输出、文件路径或额度数据的键。静态界面文案使用 `local:Tr`，动态状态在显示时翻译。`LanguageTests` 在隔离的 STA 测试中切换中英文，验证缓存卡片、Git 筛选和候选仓库选择，使用模拟数据输出两种语言的预览。
+
 用模拟账号和临时 Git 仓库检查空状态、多账户、刷新失败、切换隐身、工作区有改动但提交一致、工作区干净但远端领先等场景。将 `WIDGET_SETTINGS_PREVIEW` 设为已存在的临时目录后，相关测试可输出模拟数据的界面图。不要用个人桌面截图替代测试素材。
 
 ```powershell

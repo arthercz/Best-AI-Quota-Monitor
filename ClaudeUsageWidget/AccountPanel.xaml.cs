@@ -117,7 +117,7 @@ public partial class AccountPanel : UserControl
         _lastData = data;
         data.ObservedAt ??= DateTimeOffset.UtcNow;
         _lastRefresh = data.ObservedAt.Value.ToLocalTime();
-        LastUpdatedText.Text = $"更新 {_lastRefresh:HH:mm}";
+        LastUpdatedText.Text = $"{Ui.Pick("更新", "Updated")} {_lastRefresh:HH:mm}";
         LastUpdatedText.ToolTip = null;
         if (CanReuseCards(data.Limits))
         {
@@ -127,6 +127,14 @@ public partial class AccountPanel : UserControl
         RenderWindows(data);
         _renderedLimits = data.Limits.Select(l =>
             (l.Label, l.Utilization, l.ResetsAt, l.CachedAt, SettingsStore.Instance.IsLimitHidden(l.Label))).ToArray();
+    }
+
+    internal void RefreshLanguage(string? error)
+    {
+        _renderedLimits = null;
+        if (_isLoading) ShowLoadingState();
+        else if (error != null) ShowErrorState(error);
+        else if (_lastData != null) UpdateBars(_lastData);
     }
 
     private bool CanReuseCards(List<RateLimitEntry> limits)
@@ -179,7 +187,7 @@ public partial class AccountPanel : UserControl
         {
             BarsPanel.Children.Add(new TextBlock
             {
-                Text = "额度已隐藏",
+                Text = Ui.Pick("额度已隐藏", "Quotas hidden"),
                 Foreground = Brushes.LightGray,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
@@ -233,7 +241,7 @@ public partial class AccountPanel : UserControl
 
         var title = new TextBlock
         {
-            Text = slot.Limit?.CachedAt != null ? "旧 · " + slot.Title : slot.Title,
+            Text = slot.Limit?.CachedAt != null ? Ui.Pick("旧 · ", "Cached · ") + slot.Title : slot.Title,
             Foreground = new SolidColorBrush(LabelColor),
             FontSize = 9,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -244,7 +252,7 @@ public partial class AccountPanel : UserControl
         var limit = slot.Limit;
         var isEmpty = limit == null && statusText == null;
         var displayText = statusText ?? (limit == null
-            ? "暂无数据"
+            ? Ui.Pick("暂无数据", "No data")
             : UsageFormat.FormatCompactPercent(limit.Utilization));
         var value = new TextBlock
         {
@@ -285,7 +293,7 @@ public partial class AccountPanel : UserControl
 
             var countdown = new TextBlock
             {
-                Text = limit.ResetUnknown ? "重置时间未提供" : UsageFormat.FormatCountdownZh(limit.ResetsAt),
+                Text = limit.ResetUnknown ? UsageFormat.UnknownReset : UsageFormat.FormatCountdownZh(limit.ResetsAt),
                 Foreground = new SolidColorBrush(CountdownColor),
                 FontSize = 9,
                 HorizontalAlignment = HorizontalAlignment.Left,
@@ -295,7 +303,7 @@ public partial class AccountPanel : UserControl
             content.Children.Add(countdown);
             if (limit.CachedAt is { } cachedAt)
             {
-                countdown.Text = $"上次 {cachedAt.ToLocalTime():HH:mm}";
+                countdown.Text = $"{Ui.Pick("上次", "Last")} {cachedAt.ToLocalTime():HH:mm}";
                 countdown.Foreground = Brushes.Orange;
             }
             else if (!limit.ResetUnknown) _windowRows.Add((limit.ResetsAt, countdown));
@@ -599,14 +607,14 @@ public partial class AccountPanel : UserControl
     private void SetUpdatedNow()
     {
         _lastRefresh = DateTimeOffset.Now;
-        LastUpdatedText.Text = $"更新 {_lastRefresh:HH:mm}";
+        LastUpdatedText.Text = $"{Ui.Pick("更新", "Updated")} {_lastRefresh:HH:mm}";
     }
 
     public void ShowLoadingState()
     {
         _isLoading = true;
         ClearCustomWindows();
-        LastUpdatedText.Text = "加载中";
+        LastUpdatedText.Text = Ui.Pick("加载中", "Loading");
         if (IsQuotaService())
         {
             RenderQuotaStatus(SpinnerFrames[_spinnerFrame]);
@@ -649,13 +657,14 @@ public partial class AccountPanel : UserControl
     {
         _isLoading = false;
         ClearCustomWindows();
+        errorMessage = Ui.Status(errorMessage);
         LastUpdatedText.Text = _lastData != null
-            ? $"刷新失败 · 上次 {_lastRefresh:HH:mm}"
-            : "请求失败";
+            ? $"{Ui.Pick("刷新失败 · 上次", "Failed · Last")} {_lastRefresh:HH:mm}"
+            : Ui.Pick("请求失败", "Request failed");
         LastUpdatedText.ToolTip = errorMessage;
         if (IsQuotaService())
         {
-            RenderQuotaStatus("!", errorMessage ?? "请求失败");
+            RenderQuotaStatus("!", errorMessage ?? Ui.Pick("请求失败", "Request failed"));
             return;
         }
 
@@ -688,7 +697,7 @@ public partial class AccountPanel : UserControl
     private static ContextMenu CreateCopyErrorMenu(string error)
     {
         var menu = new ContextMenu();
-        var item = new MenuItem { Header = "Copy error" };
+        var item = new MenuItem { Header = Ui.Pick("复制错误信息", "Copy error") };
         item.Click += (_, _) => Clipboard.SetText(error);
         menu.Items.Add(item);
         return menu;

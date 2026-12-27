@@ -138,7 +138,7 @@ public partial class MainWindow
             if (repo.Status == null) continue;
             if (!_gitReminders.TryGetValue(repo.Folder, out var tracker))
                 _gitReminders[repo.Folder] = tracker = new GitReminderTracker();
-            NotificationService.ShowGitReminder(SettingsStore.Instance.IncognitoMode ? "仓库" : repo.DisplayName,
+            NotificationService.ShowGitReminder(SettingsStore.Instance.IncognitoMode ? Ui.Pick("仓库", "Repository") : repo.DisplayName,
                 tracker.Check(repo.Status, DateTimeOffset.UtcNow));
         }
     }

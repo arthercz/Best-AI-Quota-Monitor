@@ -66,10 +66,10 @@ internal sealed class GitReminderTracker
             if (active && !sent) messages.Add(message);
             sent = active;
         }
-        Notify(status.Conflicts > 0, ref _conflictSent, "存在合并冲突");
-        Notify(status.Pending >= 50, ref _manySent, "待提交文件已达 50 个");
-        Notify(now - _dirtySince >= TimeSpan.FromHours(2), ref _dirtySent, "已有 2 小时未清空工作区变更");
-        Notify(now - _aheadSince >= TimeSpan.FromMinutes(30), ref _aheadSent, "本地分支已领先 30 分钟，请检查是否需要推送");
+        Notify(status.Conflicts > 0, ref _conflictSent, Ui.Pick("存在合并冲突", "Merge conflicts detected"));
+        Notify(status.Pending >= 50, ref _manySent, Ui.Pick("待提交文件已达 50 个", "50 or more pending files"));
+        Notify(now - _dirtySince >= TimeSpan.FromHours(2), ref _dirtySent, Ui.Pick("已有 2 小时未清空工作区变更", "Uncommitted changes for 2 hours"));
+        Notify(now - _aheadSince >= TimeSpan.FromMinutes(30), ref _aheadSent, Ui.Pick("本地分支已领先 30 分钟，请检查是否需要推送", "Local branch ahead for 30 minutes. Check whether to push."));
         return messages;
     }
 }

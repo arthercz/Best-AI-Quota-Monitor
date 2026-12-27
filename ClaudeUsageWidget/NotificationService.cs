@@ -38,7 +38,7 @@ internal sealed class NotificationService
             {
                 notifiedSet.Clear();
                 if (settings.NotificationsEnabled && settings.NotifyOnReset && limit.Utilization < 10 && prevUtil > 0)
-                    ShowToast($"Limit reset: {FormatLabel(limit.Label)}", "Usage has been reset.");
+                    ShowToast($"{Ui.Pick("额度重置：", "Limit reset: ")}{FormatLabel(limit.Label)}", Ui.Pick("额度已重置。", "Usage has been reset."));
             }
             if (limit.ResetUnknown) _lastResetAt.Remove(key);
             else _lastResetAt[key] = limit.ResetsAt;
@@ -57,10 +57,11 @@ internal sealed class NotificationService
             {
                 if (limit.Utilization >= threshold && notifiedSet.Add(threshold))
                 {
-                    var severity = threshold >= 90 ? "Critical" : "Warning";
+                    var severity = threshold >= 90 ? Ui.Pick("即将用尽", "Critical") : Ui.Pick("用量提醒", "Warning");
                     ShowToast(
-                        $"{severity}: {FormatLabel(limit.Label)} at {limit.Utilization:0}%",
-                        $"Reset {TimeFormatter.FormatResetTime(limit.ResetsAt)}");
+                        $"{severity}: {FormatLabel(limit.Label)} {UsageFormat.FormatUsedPercentZh(limit.Utilization, true)}",
+                        limit.ResetUnknown ? UsageFormat.UnknownReset : Ui.English ? $"Reset {TimeFormatter.FormatResetTime(limit.ResetsAt)}" :
+                            $"距离重置 {UsageFormat.FormatCountdownZh(limit.ResetsAt)}");
                 }
             }
         }
@@ -68,7 +69,7 @@ internal sealed class NotificationService
 
     internal static void ShowGitReminder(string name, IReadOnlyList<string> messages)
     {
-        if (messages.Count > 0) ShowToast($"Git · {name}", string.Join("；", messages));
+        if (messages.Count > 0) ShowToast($"Git · {name}", string.Join(Ui.Pick("；", "; "), messages));
     }
 
     private static void ShowToast(string title, string body)

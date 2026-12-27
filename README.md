@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md) · [下载 Windows 版 / Download for Windows](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest)
 
-A Windows taskbar widget for AI usage, reset timers and local Git changes. The interface is in Chinese. [English setup and privacy guide →](README.en.md)
+A Windows taskbar widget for AI usage, reset timers and local Git changes. Switch between English and Simplified Chinese without restarting. [English setup and privacy guide →](README.en.md)
 
 在 Windows 任务栏看 **AI 额度用了多少、还有多久重置**。支持 Claude、Codex、Kimi Code、Grok Build 和 Antigravity。写代码时，还可以顺手看多个 Git 仓库有多少文件没提交。
 
@@ -25,7 +25,7 @@ A Windows taskbar widget for AI usage, reset timers and local Git changes. The i
 | Intel / AMD 64 位 Windows（大多数电脑） | [下载 x64](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-x64.exe) | [SHA-256](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-x64.exe.sha256) |
 | Windows on Arm | [下载 ARM64](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-arm64.exe) | [SHA-256](https://github.com/arthercz/Best-AI-Quota-Monitor/releases/latest/download/ClaudeUsageWidget-win-arm64.exe.sha256) |
 
-正式版是包含 .NET 8 桌面运行时的单文件 EXE，不需要另装开发工具或 .NET。程序界面为中文。把 EXE 放到固定目录后运行，不要从临时目录设置开机自启。程序未做代码签名，请从本项目的 [Releases](https://github.com/arthercz/Best-AI-Quota-Monitor/releases) 下载，并核对同名 `.sha256` 文件。以 x64 为例：
+正式版是包含 .NET 8 桌面运行时的单文件 EXE，不需要另装开发工具或 .NET。从 v0.2.14 起，初次启动时中文 Windows 默认显示简体中文，其他系统显示英文。右键组件或在设置页底部点 **English / 简体中文** 即时切换，选择会自动保存。把 EXE 放到固定目录后运行，不要从临时目录设置开机自启。程序未做代码签名，请从本项目的 [Releases](https://github.com/arthercz/Best-AI-Quota-Monitor/releases) 下载，并核对同名 `.sha256` 文件。以 x64 为例：
 
 ```powershell
 Get-FileHash .\ClaudeUsageWidget-win-x64.exe -Algorithm SHA256
@@ -61,7 +61,7 @@ python -B scripts/local.py build wpf
 
 ![中文设置界面：选择平台、调整卡片宽度](docs/settings-platforms.png)
 
-[额度窗口设置](docs/settings-windows.png) · [Git 仓库设置](docs/settings-git.png)
+[额度窗口设置](docs/settings-windows.png) · [Git 仓库设置](docs/settings-git.png) · [英文界面](docs/settings-platforms-en.png)
 
 </details>
 

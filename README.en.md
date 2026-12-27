@@ -4,11 +4,11 @@
 
 See how much of each AI usage limit you’ve used and when it resets, without leaving your editor. The Windows widget supports Claude, Codex, Kimi Code, Grok Build and Antigravity. You can also track uncommitted files across local Git repositories.
 
-![Taskbar with usage rings and reset timers for several AI services](docs/taskbar-example.png)
+![English taskbar preview with simulated Claude, Codex and Antigravity usage](docs/taskbar-en.png)
 
-**The rings show usage, not remaining quota.** A ring showing `75` means you’ve used 75%. `剩 2 小时` means two hours until reset. Five-hour and weekly limits reset independently. The screenshot is an example; the available windows depend on your account.
+**The rings show usage, not remaining quota.** A ring showing `75` means you’ve used 75%. `2h 15m` is the countdown to the next reset. `W` marks a weekly window and `M` a monthly one. Five-hour and weekly limits reset independently. The screenshot is an example; the available windows depend on your account.
 
-> The current app interface is in Chinese. The setup steps below include the labels you’ll see. This is a community-maintained Windows desktop app, not an official provider client or a Win + W widget.
+> **English and Simplified Chinese** are available from v0.2.14. The first launch uses Chinese on Chinese-language Windows and English otherwise. Right-click the widget and choose **简体中文** or **English**, or use the button at the bottom of Settings. Changes apply immediately and your choice is remembered. This community project is not an official provider client.
 
 ## Download and run
 
@@ -30,18 +30,16 @@ Don’t run a file if the values differ. A checksum can detect corruption; it is
 ## First run
 
 1. Sign in through the official apps or CLI tools you use. Save the EXE in a permanent location, then double-click it.
-2. Right-click the widget and choose **打开设置** (Settings) → **平台显示** (Providers). Enable only the services you want to see.
-3. Choose **任务栏模式** (Taskbar) or **悬浮窗模式** (Floating window). Hover for details. Double-click an account to request a refresh. Repeated clicks won’t bypass provider rate limits.
-4. Use **额度窗口** (Quota windows) to hide individual limits or adjust chart ranges, and **通知与启动** (Notifications and startup) for reminders and startup options. Hiding a single window does not stop sampling for that provider.
+2. Right-click the widget and choose **Settings → Providers**. Enable only the services you want to see.
+3. Choose **Taskbar mode** or **Floating window**. Hover for details. Double-click an account to request a refresh. Repeated clicks won’t bypass provider rate limits.
+4. Use **Quota windows** to hide individual limits or adjust chart ranges, and **Alerts & startup** for reminders and startup options. Hiding a single window does not stop sampling for that provider.
 
 <details>
-<summary>Settings preview and label guide</summary>
+<summary>English settings preview</summary>
 
-![Chinese provider settings screen with width fields and visibility switches](docs/settings-platforms.png)
+![English provider settings screen with a language switch at the bottom](docs/settings-platforms-en.png)
 
-`5h` = five hours · `周` = week · `剩` = time left until reset · `重置时间未提供` = reset time unavailable · `退出` = exit.
-
-[Quota window settings](docs/settings-windows.png) · [Git settings](docs/settings-git.png)
+[Quota window settings](docs/settings-windows-en.png) · [Chinese settings](docs/settings-platforms.png)
 
 </details>
 
@@ -55,20 +53,20 @@ Don’t run a file if the values differ. A checksum can detect corruption; it is
 | Grok Build | Reads the Windows login for weekly or monthly usage. Run `grok login`. WSL is not supported for Grok. |
 | Antigravity | Prefers the active official CLI profile via `agy usage --json`. Try `agy usage` in a terminal to check availability. |
 
-`G5h` and `G周` are Gemini limits. `C5h` and `C周` refer to the shared Claude/GPT pool. The official CLI reports **remaining** allowance, so 95% remaining becomes 5% used. A full allowance with no valid reset time is displayed as 0% used, not a guessed reset date.
+`G5h` and `GW` are Gemini limits. `C5h` and `CW` refer to the shared Claude/GPT pool. The official CLI reports **remaining** allowance, so 95% remaining becomes 5% used. A full allowance with no valid reset time is displayed as 0% used, not a guessed reset date.
 
 The scheduler runs every minute, but not every check makes a network request. If you switch provider accounts, restart the widget to rediscover them.
 
 ## Optional Git panel
 
-Install [Git for Windows](https://gitforwindows.org/), open **Git 待提交** (Pending Git changes) → **添加仓库** (Add repositories), and choose trusted local folders. For a parent folder, select the discovered repositories and click **添加选中仓库** (Add selected repositories).
+Install [Git for Windows](https://gitforwindows.org/), open **Settings → Git changes → Add repo**, and choose trusted local folders. For a parent folder, select the discovered repositories and click **Add selected**.
 
-![Demo repositories: one is 22 commits behind, another has one pending file, and the third is clean and synced](docs/git-remote.png)
+![Example: local tracking ref shows two commits behind and the worktree has one edited file and one untracked file](docs/git-en.png)
 
-**The purple badge counts files, not commits.** In the example, `demo-web` has no pending files but is 22 commits behind. `demo-api` has the same committed revision as GitHub but still has one uncommitted file.
+**The purple badge counts files, not commits.** The two files shown are unrelated to the `↓2` next to the branch. A clean working tree can still be behind its upstream.
 
-- By default, `↑` (ahead) and `↓` (behind) compare local tracking refs only. **远端未核对** means the remote has not been checked.
-- Select **核对远端** (Check remote) for a timestamped GitHub check via an authenticated [GitHub CLI](https://cli.github.com/). This does not fetch, pull, merge, commit or push. The button is unavailable in incognito mode.
+- By default, `↑` (ahead) and `↓` (behind) compare local tracking refs only. **Not checked** means the remote has not been checked.
+- Select **Check remote** for a timestamped GitHub check via an authenticated [GitHub CLI](https://cli.github.com/). This does not fetch, pull, merge, commit or push. The button is unavailable in incognito mode.
 - Click a repository to search files or filter staged, unstaged, untracked and conflicted changes. Line totals compare tracked text files against `HEAD` and exclude binary and untracked files.
 
 ## Privacy and network activity

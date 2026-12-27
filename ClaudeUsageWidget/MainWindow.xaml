@@ -34,7 +34,7 @@
                 Grid.Column="0"
                 Background="Transparent"
                 Cursor="SizeAll"
-                ToolTip="拖动悬浮窗"
+                ToolTip="{local:Tr '拖动悬浮窗', 'Drag to move'}"
                 MouseLeftButtonDown="OnFloatingMouseLeftButtonDown"
                 MouseMove="OnFloatingMouseMove"
                 MouseLeftButtonUp="OnFloatingMouseLeftButtonUp">
@@ -51,7 +51,7 @@
                 Background="#242529" Foreground="#F1F2F4"
                 BorderBrush="#54565C" BorderThickness="1"
                 FontSize="13" Padding="0" Cursor="Hand"
-                ToolTip="收起为圆球"
+                ToolTip="{local:Tr '收起为圆球', 'Collapse widget'}"
                 Click="OnCollapseClick"/>
       </Grid>
     </Grid>
@@ -61,7 +61,7 @@
           Visibility="Collapsed"
           Background="Transparent"
           Cursor="Hand"
-          ToolTip="点击展开，按住可拖动"
+          ToolTip="{local:Tr '点击展开，按住可拖动', 'Click to expand or drag to move'}"
           MouseLeftButtonDown="OnFloatingMouseLeftButtonDown"
           MouseMove="OnFloatingMouseMove"
           MouseLeftButtonUp="OnFloatingMouseLeftButtonUp"

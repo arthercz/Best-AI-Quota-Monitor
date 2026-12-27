@@ -18,6 +18,7 @@ public sealed class GitTile : Border
     private readonly Popup _popup;
     private GitWorkspace? _workspace;
     private bool _private;
+    private bool _english;
 
     public GitTile()
     {
@@ -73,24 +74,25 @@ public sealed class GitTile : Border
     internal void Render(int folderCount, GitWorkspace? workspace, bool privateMode, bool compact)
     {
         Visibility = folderCount == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (folderCount == 0 || _private != privateMode) _popup.IsOpen = false;
+        if (folderCount == 0 || _private != privateMode || _english != Ui.English) _popup.IsOpen = false;
+        _english = Ui.English;
         _workspace = workspace;
         _private = privateMode;
         var first = workspace?.Repositories.FirstOrDefault();
-        var name = privateMode || first == null ? $"Git · {folderCount} 库" : first.DisplayName;
+        var name = privateMode || first == null ? $"Git · {folderCount} {Ui.Pick("库", "repos")}" : first.DisplayName;
         _title.Text = folderCount > 1 && first != null && !privateMode ? $"{name} +{folderCount - 1}" : name;
         _count.Text = workspace?.Badge ?? "…";
         _summary.FontSize = compact ? 12 : 14;
         var arrows = workspace == null ? "" : GitRevision.Arrows(workspace.Ahead, workspace.Behind);
-        var summary = workspace?.Summary ?? "读取中…";
+        var summary = workspace?.Summary ?? Ui.Pick("读取中…", "Reading…");
         _summary.Text = arrows.Length > 0 ? $"{summary}  {arrows}" : summary;
         _summary.Foreground = workspace?.Incomplete == true || workspace?.Conflicts > 0 ? Brushes.Salmon :
             workspace?.Pending == 0 ? Brushes.LightGreen : Brushes.White;
         _details.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         _details.Text = workspace?.Description ?? "";
         var names = privateMode || workspace == null ? name : string.Join("\n", workspace.Repositories.Select(r =>
-            $"{r.DisplayName} / {r.Status?.Branch}  ·  {r.Status?.SyncText ?? r.Error}"));
-        ToolTip = $"{names}\n{_summary.Text}\n{_details.Text}\n箭头基于本地跟踪分支 · 点击查看明细";
+            $"{r.DisplayName} / {r.Status?.Branch}  ·  {Ui.Status(r.Status?.SyncText ?? r.Error)}"));
+        ToolTip = $"{names}\n{_summary.Text}\n{_details.Text}\n{Ui.Pick("箭头基于本地跟踪分支 · 点击查看明细", "Arrows use local refs · Click for details")}";
         if (_popup.IsOpen && _popup.Child is GitDetails details) details.Render(workspace, privateMode);
     }
 

@@ -13,6 +13,22 @@ internal sealed class SettingsStore
     private const string TogglRatesSubKey = @"Software\ClaudeUsageWidget\TogglRates";
     private const string HiddenLimitsValueName = "HiddenLimits"; // comma-separated label list
 
+    internal string? UiLanguage { get; private set; }
+
+    internal void SaveLanguage()
+    {
+        UiLanguage = Ui.English ? "en" : "zh";
+        try
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(RegistryPath);
+            key.SetValue(nameof(UiLanguage), UiLanguage, RegistryValueKind.String);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
+        {
+            App.WriteCrashLog("Could not save the display language.");
+        }
+    }
+
     public bool NotificationsEnabled { get; set; }
     public bool NotifyOnReset { get; set; }
     public bool IncognitoMode { get; set; }
@@ -177,6 +193,7 @@ internal sealed class SettingsStore
 
     private void LoadValues(Func<string, object?, object?> getValue)
     {
+        UiLanguage = getValue(nameof(UiLanguage), null) as string;
         NotificationsEnabled = (int)(getValue("NotificationsEnabled", 0) ?? 0) != 0;
         NotifyOnReset = (int)(getValue("NotifyOnReset", 0) ?? 0) != 0;
         IncognitoMode = (int)(getValue("IncognitoMode", 0) ?? 0) != 0;

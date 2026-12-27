@@ -187,6 +187,7 @@ public partial class MainWindow : Window
             _spinnerTimer?.Stop();
             if (!_isPrimary)
                 UsageUpdated -= OnSharedUsageUpdated;
+            Ui.Changed -= OnLanguageChanged;
             SettingsStore.VisibilityChanged -= OnVisibilityChanged;
             SettingsStore.IncognitoChanged -= OnIncognitoChanged;
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -456,7 +457,7 @@ public partial class MainWindow : Window
         else
         {
             CollapsedSurface.Cursor = Cursors.Hand;
-            CollapsedSurface.ToolTip = "点击展开，按住可拖动";
+            CollapsedSurface.ToolTip = Ui.Pick("点击展开，按住可拖动", "Click to expand or drag to move");
             SetCollapsed(settings.FloatingCollapsed, save: false);
             RestoreFloatingPosition();
         }
@@ -483,8 +484,8 @@ public partial class MainWindow : Window
         var locked = SettingsStore.Instance.TaskbarPositionLocked;
         CollapsedSurface.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
         CollapsedSurface.ToolTip = locked
-            ? "当前位置已锁定，右键可解锁"
-            : "按住拖动调整位置，右键可锁定";
+            ? Ui.Pick("当前位置已锁定，右键可解锁", "Position locked. Right-click to unlock.")
+            : Ui.Pick("按住拖动调整位置，右键可锁定", "Drag to move. Right-click to lock.");
     }
 
     private void ApplyTaskbarPlacement()
@@ -756,7 +757,7 @@ public partial class MainWindow : Window
                 group.Opacity = 0.7;
                 group.BorderBrush = Brushes.Orange;
                 group.BorderThickness = new Thickness(0, 0, 0, 2);
-                group.ToolTip = $"刷新失败 · 上次 {account.LastUsage.ObservedAt?.ToLocalTime():HH:mm}";
+                group.ToolTip = $"{Ui.Pick("刷新失败 · 上次", "Refresh failed · Last")} {account.LastUsage.ObservedAt?.ToLocalTime():HH:mm}";
             }
             if (previous != null) CollapsedAccountsPanel.Children.RemoveAt(i);
             CollapsedAccountsPanel.Children.Insert(i, group);
@@ -874,7 +875,7 @@ public partial class MainWindow : Window
         {
             var hidden = new TextBlock
             {
-                Text = _taskbarMode ? "额度已隐藏" : "隐藏",
+                Text = _taskbarMode ? Ui.Pick("额度已隐藏", "Quotas hidden") : Ui.Pick("隐藏", "Off"),
                 FontSize = 11,
                 Foreground = Brushes.LightGray,
                 VerticalAlignment = VerticalAlignment.Center
@@ -901,7 +902,7 @@ public partial class MainWindow : Window
                     : CreateQuotaGauge(label, slotSummary, slot);
                 if (hint != null)
                 {
-                    gauge.ToolTip = error;
+                    gauge.ToolTip = Ui.Status(error);
                     if (gauge.Tag is GaugeClock clock) gauge.Tag = clock with { PreserveError = true };
                 }
                 Grid.SetColumn(gauge, slotIndex + 1);
@@ -924,7 +925,7 @@ public partial class MainWindow : Window
                 : CreateQuotaGauge(
                     quotaLayout.Weekly.Limit is { } weeklyLimit
                         ? UsageFormat.ShortWindowLabelZh(weeklyLimit.Label)
-                        : "周",
+                        : Ui.Pick("周", "W"),
                     summary.Weekly, quotaLayout.Weekly);
             Grid.SetColumn(weekly, quotaLayout.ShowFiveHour ? 2 : 1);
             layout.Children.Add(weekly);
@@ -957,7 +958,7 @@ public partial class MainWindow : Window
             {
                 if (child is not Grid { Tag: GaugeClock clock } gauge || clock.Slot.Limit is not { } limit) continue;
                 if (clock.Countdown != null)
-                    clock.Countdown.Text = $"剩 {UsageFormat.FormatCountdownZh(limit.ResetsAt, now)}";
+                    clock.Countdown.Text = Ui.Pick("剩 ", "") + UsageFormat.FormatCountdownZh(limit.ResetsAt, now);
                 if (!clock.PreserveError) gauge.ToolTip = CreateQuotaGaugeTooltip(clock.Slot, clock.Summary, now);
             }
         }
@@ -981,7 +982,7 @@ public partial class MainWindow : Window
 
         var gauge = CreateQuotaGauge(
             gaugeLabel ?? (slot.IsWeekly
-                ? slot.Limit is { } slotLimit ? UsageFormat.ShortWindowLabelZh(slotLimit.Label) : "周"
+                ? slot.Limit is { } slotLimit ? UsageFormat.ShortWindowLabelZh(slotLimit.Label) : Ui.Pick("周", "W")
                 : "5h"),
             summary, slot);
         container.Children.Add(gauge);
@@ -997,11 +998,11 @@ public partial class MainWindow : Window
             Text = limit == null
                 ? summary.State switch
                 {
-                    FloatingUsageState.Loading => "加载中",
-                    FloatingUsageState.Error => errorHint ?? "获取失败",
-                    _ => "暂无数据"
+                    FloatingUsageState.Loading => Ui.Pick("加载中", "Loading"),
+                    FloatingUsageState.Error => Ui.Status(errorHint) ?? Ui.Pick("获取失败", "Failed"),
+                    _ => Ui.Pick("暂无数据", "No data")
                 }
-                : limit.ResetUnknown ? "重置时间" : $"剩 {UsageFormat.FormatCountdownZh(limit.ResetsAt)}",
+                : limit.ResetUnknown ? Ui.Pick("重置时间", "Reset time") : Ui.Pick("剩 ", "") + UsageFormat.FormatCountdownZh(limit.ResetsAt),
             Foreground = new SolidColorBrush(Color.FromRgb(0xF1, 0xF2, 0xF4)),
             FontSize = 11,
             FontWeight = FontWeights.SemiBold,
@@ -1013,7 +1014,7 @@ public partial class MainWindow : Window
         {
             Text = limit == null
                 ? ""
-                : limit.ResetUnknown ? "未提供"
+                : limit.ResetUnknown ? Ui.Pick("未提供", "Unknown")
                 : UsageFormat.IsMonthly(limit.Label)
                     ? UsageFormat.FormatAbsoluteFullZh(limit.ResetsAt)
                     : UsageFormat.FormatAbsoluteZh(limit.ResetsAt, slot.IsWeekly),
@@ -1054,7 +1055,7 @@ public partial class MainWindow : Window
 
         var period = new TextBlock
         {
-            Text = slot.Limit?.CachedAt != null ? "旧" + label : label,
+            Text = slot.Limit?.CachedAt != null ? Ui.Pick("旧", "~") + label : label,
             Foreground = slot.Limit?.CachedAt != null ? Brushes.Orange : new SolidColorBrush(Color.FromRgb(0xAA, 0xAC, 0xB1)),
             FontSize = 9,
             HorizontalAlignment = HorizontalAlignment.Center,
@@ -1134,17 +1135,17 @@ public partial class MainWindow : Window
     {
         if (slot.Limit != null)
         {
-            var prefix = slot.Limit.CachedAt is { } at ? $"旧数据 · 上次 {at.ToLocalTime():HH:mm}\n" : "";
+            var prefix = slot.Limit.CachedAt is { } at ? $"{Ui.Pick("旧数据 · 上次", "Cached · Last")} {at.ToLocalTime():HH:mm}\n" : "";
             return prefix + UsageFormat.FormatQuotaTooltip(slot.Title, slot.Limit, now);
         }
 
         var status = summary.State switch
         {
-            FloatingUsageState.Loading => "正在加载",
-            FloatingUsageState.Error => "获取失败",
-            _ => "暂无数据"
+            FloatingUsageState.Loading => Ui.Pick("正在加载", "Loading"),
+            FloatingUsageState.Error => Ui.Pick("获取失败", "Request failed"),
+            _ => Ui.Pick("暂无数据", "No data")
         };
-        return $"{slot.Title}额度\n{status}";
+        return $"{slot.Title}{Ui.Pick("额度", " quota")}\n{status}";
     }
 
     private static Border CreateCollapsedEmptyState() => new()
@@ -1173,6 +1174,7 @@ public partial class MainWindow : Window
 
         ApplyTileVisibility();
         SetFloatingScalePercent(SettingsStore.Instance.FloatingScalePercent, save: false, reposition: false);
+        Ui.Changed += OnLanguageChanged;
         SettingsStore.VisibilityChanged += OnVisibilityChanged;
         SettingsStore.IncognitoChanged += OnIncognitoChanged;
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -1529,6 +1531,21 @@ public partial class MainWindow : Window
         UpdateFloatingSummary();
     }
 
+    internal void RefreshQuotaLanguage()
+    {
+        foreach (var (client, panel, _) in _accounts) panel.RefreshLanguage(GetAccountError(client));
+        _lastFloatingSummarySignature = null;
+        UpdateFloatingSummary();
+    }
+
+    private void OnLanguageChanged()
+    {
+        RefreshQuotaLanguage();
+        RenderGit();
+        if (_taskbarMode) UpdateTaskbarDragState();
+        else CollapsedSurface.ToolTip = Ui.Pick("点击展开，按住可拖动", "Click to expand or drag to move");
+    }
+
     private void OnVisibilityChanged()
     {
         Dispatcher.Invoke(() =>
@@ -1810,49 +1827,50 @@ public partial class MainWindow : Window
         var settings = SettingsStore.Instance;
         var menu = new ContextMenuWindow { Owner = this };
 
-        menu.AddCheckItem("开机自启", StartupEnabled(), true, on => SetStartup(on));
-        menu.AddCheckItem("隐身模式", settings.IncognitoMode, true, on =>
+        menu.AddCheckItem(Ui.Pick("开机自启", "Start with Windows"), StartupEnabled(), true, on => SetStartup(on));
+        menu.AddCheckItem(Ui.Pick("隐身模式", "Incognito mode"), settings.IncognitoMode, true, on =>
         {
             settings.IncognitoMode = on;
             settings.Save();
             SettingsStore.RaiseIncognitoChanged();
         });
 #if !DEBUG
-        menu.AddCheckItem("桌面快捷方式", DesktopShortcutExists(), true, on =>
+        menu.AddCheckItem(Ui.Pick("桌面快捷方式", "Desktop shortcut"), DesktopShortcutExists(), true, on =>
         {
             if (on) CreateDesktopShortcut();
             else RemoveDesktopShortcut();
         });
 #endif
         menu.AddSeparator();
-        menu.AddItem("位置复位", ResetFloatingPosition);
-        menu.AddCheckItem("锁定当前位置", settings.TaskbarPositionLocked, _taskbarMode,
+        menu.AddItem(Ui.Pick("位置复位", "Reset position"), ResetFloatingPosition);
+        menu.AddCheckItem(Ui.Pick("锁定当前位置", "Lock position"), settings.TaskbarPositionLocked, _taskbarMode,
             SetTaskbarPositionLocked);
         menu.AddSeparator();
-        menu.AddCheckItem("悬浮窗模式", !_taskbarMode, true,
+        menu.AddCheckItem(Ui.Pick("悬浮窗模式", "Floating window"), !_taskbarMode, true,
             _ => SetTaskbarMode(false));
-        menu.AddCheckItem("任务栏模式", _taskbarMode, true,
+        menu.AddCheckItem(Ui.Pick("任务栏模式", "Taskbar mode"), _taskbarMode, true,
             _ => SetTaskbarMode(true));
         menu.AddSeparator();
-        menu.AddCheckItem("缩放 80%", settings.FloatingScalePercent == 80, true,
+        menu.AddCheckItem(Ui.Pick("缩放 80%", "Scale 80%"), settings.FloatingScalePercent == 80, true,
             _ => SetFloatingScalePercent(80));
-        menu.AddCheckItem("缩放 100%", settings.FloatingScalePercent == 100, true,
+        menu.AddCheckItem(Ui.Pick("缩放 100%", "Scale 100%"), settings.FloatingScalePercent == 100, true,
             _ => SetFloatingScalePercent(100));
-        menu.AddCheckItem("缩放 120%", settings.FloatingScalePercent == 120, true,
+        menu.AddCheckItem(Ui.Pick("缩放 120%", "Scale 120%"), settings.FloatingScalePercent == 120, true,
             _ => SetFloatingScalePercent(120));
         menu.AddSeparator();
         if (_latestRelease != null)
         {
             var isNewer = UpdateSecurity.IsNewerVersion(_latestRelease.Version, Updater.CurrentVersion);
             var label = !isNewer
-                ? $"v{Updater.CurrentVersion}(最新)"
-                : $"更新到 v{_latestRelease.Version}";
+                ? $"v{Updater.CurrentVersion}{Ui.Pick("(最新)", " (latest)")}"
+                : $"{Ui.Pick("更新到", "Update to")} v{_latestRelease.Version}";
             menu.AddItem(label, () => _ = UpdateAsync());
             menu.AddSeparator();
         }
-        menu.AddItem("打开设置", OpenSettings);
+        menu.AddItem(Ui.Pick("打开设置", "Settings"), OpenSettings);
+        menu.AddItem(Ui.Pick("English", "简体中文"), Ui.Toggle);
         menu.AddSeparator();
-        menu.AddItem("退出", () => Application.Current.Shutdown());
+        menu.AddItem(Ui.Pick("退出", "Exit"), () => Application.Current.Shutdown());
 
         var clickPoint = e.GetPosition(this);
         menu.ShowAbove(Left + clickPoint.X, Top);

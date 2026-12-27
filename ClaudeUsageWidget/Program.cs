@@ -75,6 +75,8 @@ internal class App : Application
         }
 
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        Ui.SetEnglish(Ui.UseEnglish(SettingsStore.Instance.UiLanguage, System.Globalization.CultureInfo.CurrentUICulture));
+        Ui.Changed += SettingsStore.Instance.SaveLanguage;
 
         // Migrate history from %AppData% to %ProgramData% (persists across reinstalls)
         UsageHistoryStore.Instance.MigrateFromAppData();

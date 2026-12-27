@@ -337,7 +337,7 @@ public sealed partial class RefreshEfficiencyTests : IDisposable
         Assert.Equal(80, accounts[0].LastUsage!.Limits[0].Utilization);
     });
 
-    private sealed class ControlledClient(ServiceType service, Task<UsageData?> result) : IUsageClient
+    internal sealed class ControlledClient(ServiceType service, Task<UsageData?> result) : IUsageClient
     {
         public ServiceType AccountService => service;
         public string? AccountKey => null;
@@ -442,7 +442,7 @@ public sealed partial class RefreshEfficiencyTests : IDisposable
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
     // Match QuotaRefreshDisplayTests: no native window, credential loading or timers.
-    private static (MainWindow Window, List<(IUsageClient Client, AccountPanel Panel, UsageData? LastUsage)> Accounts,
+    internal static (MainWindow Window, List<(IUsageClient Client, AccountPanel Panel, UsageData? LastUsage)> Accounts,
         Action Refresh, Func<double> Width) Taskbar(int count)
     {
         var window = (MainWindow)RuntimeHelpers.GetUninitializedObject(typeof(MainWindow));
@@ -469,7 +469,7 @@ public sealed partial class RefreshEfficiencyTests : IDisposable
         public void Dispose() { }
     }
 
-    private static void RunSta(Action action)
+    internal static void RunSta(Action action)
     {
         Exception? failure = null;
         var thread = new Thread(() =>

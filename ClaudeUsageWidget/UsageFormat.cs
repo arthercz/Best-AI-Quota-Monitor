@@ -9,6 +9,9 @@ namespace ClaudeUsageWidgetProvider;
 internal static class UsageFormat
 {
     private static readonly string[] WeekdayZh = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    private static readonly string[] WeekdayEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    private static string Weekday(DateTimeOffset local) => (Ui.English ? WeekdayEn : WeekdayZh)[(int)local.DayOfWeek];
+    internal static string UnknownReset => Ui.Pick("重置时间未提供", "Reset time unavailable");
 
     /// <summary>Primární okna: Claude "unified-5h/7d", Codex "session-5h/7d". Vyřadí review a per-model.</summary>
     public static bool IsPrimaryWindow(string label) =>
@@ -35,7 +38,7 @@ internal static class UsageFormat
 
     /// <summary>Jednoznaková zkratka okna do úzkého gauge (周/月).</summary>
     public static string ShortWindowLabelZh(string label) =>
-        IsMonthly(label) ? "月" : "周";
+        IsMonthly(label) ? Ui.Pick("月", "M") : Ui.Pick("周", "W");
 
     public static string WindowLabelZh(string label)
     {
@@ -45,6 +48,12 @@ internal static class UsageFormat
             return "Claude/GPT " + WindowLabelZh("antigravity-" + label["antigravity-claude-gpt-".Length..]);
 
         var suffix = label.Split('-')[^1];
+        if (Ui.English)
+        {
+            if (suffix.Equals("weekly", StringComparison.OrdinalIgnoreCase) || suffix.Equals("7d", StringComparison.OrdinalIgnoreCase)) return "Weekly";
+            if (suffix.Equals("monthly", StringComparison.OrdinalIgnoreCase)) return "Monthly";
+            return suffix;
+        }
         if (suffix.Equals("5h", StringComparison.OrdinalIgnoreCase)) return "5小时";
         if (suffix.Equals("weekly", StringComparison.OrdinalIgnoreCase)) return "每周";
         if (suffix.Equals("monthly", StringComparison.OrdinalIgnoreCase)) return "每月";
@@ -60,7 +69,13 @@ internal static class UsageFormat
     internal static string FormatCountdownZh(DateTimeOffset reset, DateTimeOffset now)
     {
         var remaining = reset - now;
-        if (remaining <= TimeSpan.Zero) return "已重置";
+        if (remaining <= TimeSpan.Zero) return Ui.Pick("已重置", "Reset");
+        if (Ui.English)
+        {
+            if (remaining.TotalDays >= 1) return $"{remaining.Days}d {remaining.Hours}h";
+            if (remaining.TotalHours >= 1) return $"{remaining.Hours}h {remaining.Minutes}m";
+            return $"{remaining.Minutes}m";
+        }
         if (remaining.TotalDays >= 1) return $"{(int)remaining.TotalDays}天{remaining.Hours}时";
         if (remaining.TotalHours >= 1) return $"{(int)remaining.TotalHours}时{remaining.Minutes}分";
         return $"{remaining.Minutes}分";
@@ -70,26 +85,26 @@ internal static class UsageFormat
         string period,
         RateLimitEntry limit,
         DateTimeOffset? now = null) =>
-        $"{period}额度\n" +
+        $"{period}{Ui.Pick("额度", " quota")}\n" +
         $"{FormatUsedPercentZh(limit.Utilization, includeSpace: true)}\n" +
-        (limit.ResetUnknown ? "重置时间未提供" :
-            $"距离重置 {FormatCountdownZh(limit.ResetsAt, now ?? DateTimeOffset.UtcNow)}\n" +
-            $"重置时间 {FormatAbsoluteFullZh(limit.ResetsAt)}");
+        (limit.ResetUnknown ? UnknownReset :
+            $"{Ui.Pick("距离重置", "Resets in")} {FormatCountdownZh(limit.ResetsAt, now ?? DateTimeOffset.UtcNow)}\n" +
+            $"{Ui.Pick("重置时间", "Reset time")} {FormatAbsoluteFullZh(limit.ResetsAt)}");
 
     public static string FormatAbsoluteZh(DateTimeOffset reset, bool weekly)
     {
         var local = reset.ToLocalTime();
         return weekly
-            ? $"{WeekdayZh[(int)local.DayOfWeek]} {local:HH:mm}"
+            ? $"{Weekday(local)} {local:HH:mm}"
             : local.ToString("HH:mm");
     }
 
     internal static string AntigravityGaugeLabel(string label)
     {
         if (label.StartsWith("antigravity-gemini-", StringComparison.OrdinalIgnoreCase))
-            return IsWeekly(label) ? "G周" : "G5h";
+            return IsWeekly(label) ? Ui.Pick("G周", "GW") : "G5h";
         if (label.StartsWith("antigravity-claude-gpt-", StringComparison.OrdinalIgnoreCase))
-            return IsWeekly(label) ? "C周" : "C5h";
+            return IsWeekly(label) ? Ui.Pick("C周", "CW") : "C5h";
         return ShortWindowLabelZh(label);
     }
 
@@ -97,12 +112,13 @@ internal static class UsageFormat
     public static string FormatAbsoluteFullZh(DateTimeOffset reset)
     {
         var local = reset.ToLocalTime();
-        return $"{WeekdayZh[(int)local.DayOfWeek]} {local:MM-dd HH:mm}";
+        return $"{Weekday(local)} {local:MM-dd HH:mm}";
     }
 
     public static string FormatUsedPercentZh(double utilization, bool includeSpace = false)
     {
         var clamped = Math.Clamp(utilization, 0, 100);
+        if (Ui.English) return $"{clamped:0}% used";
         return includeSpace ? $"已用 {clamped:0}%" : $"已用{clamped:0}%";
     }
 

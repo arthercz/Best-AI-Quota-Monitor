@@ -81,6 +81,7 @@ public partial class PopupWindow : Window
         double widgetLeft, double widgetTop, string? accountKey = null)
     {
         LimitsPanel.Children.Clear();
+        errorMessage = Ui.Status(errorMessage);
 
         if (data != null)
         {
@@ -135,7 +136,7 @@ public partial class PopupWindow : Window
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var name = new TextBlock
         {
-            Text = UsageFormat.WindowLabelZh(limit.Label) + "窗口",
+            Text = UsageFormat.WindowLabelZh(limit.Label) + Ui.Pick("窗口", " window"),
             Foreground = new SolidColorBrush(Color.FromRgb(0xE8, 0xED, 0xF5)),
             FontSize = 12,
             FontWeight = FontWeights.SemiBold,
@@ -177,8 +178,8 @@ public partial class PopupWindow : Window
         content.Children.Add(bar);
         content.Children.Add(new TextBlock
         {
-            Text = limit.ResetUnknown ? "重置时间未提供" :
-                $"重置 {UsageFormat.FormatCountdownZh(limit.ResetsAt)} · {UsageFormat.FormatAbsoluteFullZh(limit.ResetsAt)}",
+            Text = limit.ResetUnknown ? UsageFormat.UnknownReset :
+                $"{Ui.Pick("重置", "Resets in")} {UsageFormat.FormatCountdownZh(limit.ResetsAt)} · {UsageFormat.FormatAbsoluteFullZh(limit.ResetsAt)}",
             Foreground = new SolidColorBrush(Color.FromRgb(0xA8, 0xB4, 0xC7)),
             FontSize = 10
         });
